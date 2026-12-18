@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica: Presente do Subjuntivo (Portugués)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f0fdf4 100%);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
+
+    <!-- Contenedor Principal -->
+    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        
+        <!-- Encabezado -->
+        <header class="bg-slate-900 text-white px-6 py-5 sm:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Portugués • Gramática</span>
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Presente do Subjuntivo</h1>
+            </div>
+            <div id="header-badge" class="inline-flex items-center self-start sm:self-auto bg-slate-800 text-slate-200 text-sm font-medium px-3 py-1 rounded-full">
+                Pregunta <span id="current-num" class="mx-1 font-bold text-white">1</span> / 10
+            </div>
+        </header>
+
+        <!-- Barra de Progreso -->
+        <div class="w-full bg-slate-100 h-2">
+            <div id="progress-bar" class="bg-emerald-500 h-2 transition-all duration-500 ease-out" style="width: 10%;"></div>
+        </div>
+
+        <!-- Vista de Pregunta -->
+        <section id="quiz-screen" class="p-6 sm:p-8 fade-in">
+            <p class="text-sm text-slate-500 font-medium mb-3">Completa la frase con la forma correcta del verbo entre paréntesis:</p>
+            
+            <!-- Frase -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6">
+                <p id="question-text" class="text-lg sm:text-xl font-medium text-slate-800 leading-relaxed text-center">
+                    <!-- Se inserta dinámicamente -->
+                </p>
+            </div>
+
+            <!-- Formulario de Respuesta -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input 
+                    type="text" 
+                    id="answer-input" 
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Escribe el verbo conjugado..."
+                    class="flex-1 w-full px-4 py-3.5 rounded-xl border border-slate-300 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition text-base sm:text-lg"
+                >
+                <button 
+                    id="submit-btn"
+                    class="w-full sm:w-auto px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-sm transition cursor-pointer"
+                >
+                    Comprobar
+                </button>
+            </div>
+            
+            <!-- Mensaje de error si el campo está vacío -->
+            <p id="empty-warning" class="hidden text-sm text-amber-600 mt-2 font-medium">
+                Por favor, escribe una respuesta antes de comprobar.
+            </p>
+
+            <!-- Caja de Retroalimentación (Oculta hasta responder) -->
+            <div id="feedback-box" class="hidden mt-6 p-5 rounded-2xl border fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-bold text-sm mt-0.5"></div>
+                    <div class="flex-1">
+                        <h3 id="feedback-title" class="font-bold text-base"></h3>
+                        <p id="feedback-detail" class="text-sm mt-1 leading-relaxed"></p>
+                        <div class="mt-3 pt-3 border-t border-current/10 text-sm">
+                            <span class="font-semibold">Regla:</span>
+                            <span id="feedback-rule"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-5 flex justify-end">
+                    <button 
+                        id="next-btn"
+                        class="w-full sm:w-auto px-6 py-2.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-semibold rounded-xl transition cursor-pointer"
+                    >
+                        Siguiente pregunta →
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-xs text-slate-400 text-center mt-6">
+                Consejo: Puedes presionar <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-slate-600 font-mono">Enter</kbd> para enviar y avanzar.
+            </p>
+        </section>
+
+        <!-- Vista de Resultados -->
+        <section id="results-screen" class="hidden p-6 sm:p-8 fade-in">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 font-bold text-2xl mb-4 border-4 border-emerald-50">
+                    <span id="final-score">0</span>/10
+                </div>
+                <h2 id="result-heading" class="text-2xl font-bold text-slate-900">¡Prueba completada!</h2>
+                <p id="result-subtext" class="text-slate-600 mt-1"></p>
+            </div>
+
+            <!-- Resumen de respuestas -->
+            <div class="space-y-3 max-h-80 overflow-y-auto pr-1 mb-8" id="summary-list">
+                <!-- Se genera dinámicamente -->
+            </div>
+
+            <!-- Botón Reiniciar -->
+            <div class="flex justify-center">
+                <button 
+                    id="restart-btn"
+                    class="w-full sm:w-auto px-8 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold rounded-xl shadow-md transition cursor-pointer"
+                >
+                    Reiniciar prueba
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Banco de preguntas proporcionado
+        const questions = [
+            {
+                before: "Espero que você",
+                verb: "falar",
+                after: "português com mais confiança este ano.",
+                answer: "fale",
+                rule: "Verbo regular -AR: eu falo -> falo sin -o + -e."
+            },
+            {
+                before: "É importante que eles",
+                verb: "estudar",
+                after: "todos os dias.",
+                answer: "estudem",
+                rule: "Verbo regular -AR: eu estudo -> estud + -em."
+            },
+            {
+                before: "Duvido que ela",
+                verb: "saber",
+                after: "a resposta.",
+                answer: "saiba",
+                rule: "Verbo irregular saber -> saiba."
+            },
+            {
+                before: "Talvez nós",
+                verb: "ir",
+                after: "ao cinema hoje à noite.",
+                answer: "vamos",
+                rule: "Verbo irregular ir -> vamos."
+            },
+            {
+                before: "Quero que tu",
+                verb: "fazer",
+                after: "o teu melhor.",
+                answer: "faças",
+                rule: "Verbo irregular fazer: eu faço -> faç + -as."
+            },
+            {
+                before: "Não acredito que ele",
+                verb: "ter",
+                after: "tempo para isso.",
+                answer: "tenha",
+                rule: "Verbo ter: eu tenho -> tenh + -a."
+            },
+            {
+                before: "Tomara que",
+                verb: "chover",
+                after: "amanhã para refrescar.",
+                answer: "chova",
+                rule: "Verbo regular -ER: chover -> chova."
+            },
+            {
+                before: "Embora eu não",
+                verb: "querer",
+                after: ", vou aceitar.",
+                answer: "queira",
+                rule: "Verbo irregular querer -> queira."
+            },
+            {
+                before: "É possível que vocês",
+                verb: "ver",
+                after: "o mar daqui.",
+                answer: "vejam",
+                rule: "Verbo ver: eu vejo -> vej + -am."
+            },
+            {
+                before: "Receio que eles não",
+                verb: "vir",
+                after: "à reunião.",
+                answer: "venham",
+                rule: "Verbo vir: eu venho -> venh + -am."
+            }
+        ];
+
+        // Estado de la aplicación
+        let currentIndex = 0;
+        let hasAnswered = false;
+        let userResults = [];
+
+        // Referencias al DOM
+        const currentNumEl = document.getElementById('current-num');
+        const headerBadge = document.getElementById('header-badge');
+        const progressBar = document.getElementById('progress-bar');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionTextEl = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const emptyWarning = document.getElementById('empty-warning');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDetail = document.getElementById('feedback-detail');
+        const feedbackRule = document.getElementById('feedback-rule');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScoreEl = document.getElementById('final-score');
+        const resultHeadingEl = document.getElementById('result-heading');
+        const resultSubtextEl = document.getElementById('result-subtext');
+        const summaryListEl = document.getElementById('summary-list');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // Renderizar la pregunta actual
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            hasAnswered = false;
+
+            currentNumEl.textContent = currentIndex + 1;
+            const progressPercent = ((currentIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Evitar espacio extra antes de la coma en la pregunta 8
+            const afterText = q.after.startsWith(',') ? q.after : ` ${q.after}`;
+            questionTextEl.innerHTML = `${q.before} <span class="inline-block border-b-2 border-emerald-500 px-3 text-emerald-700 font-semibold">________</span> <span class="text-slate-500 text-base">(${q.verb})</span>${afterText}`;
+
+            // Reiniciar campo y botones
+            answerInput.value = '';
+            answerInput.disabled = false;
+            answerInput.focus();
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            emptyWarning.classList.add('hidden');
+            feedbackBox.classList.add('hidden');
+
+            // Texto del botón siguiente
+            nextBtn.textContent = currentIndex === questions.length - 1 ? 'Ver resultados →' : 'Siguiente pregunta →';
+        }
+
+        // Normalizar texto para comparar (ignora espacios extremos y mayúsculas)
+        function normalize(str) {
+            return str.trim().toLowerCase();
+        }
+
+        // Comprobar la respuesta del usuario
+        function checkAnswer() {
+            if (hasAnswered) return;
+
+            const rawInput = answerInput.value.trim();
+            if (!rawInput) {
+                emptyWarning.classList.remove('hidden');
+                answerInput.focus();
+                return;
+            }
+
+            emptyWarning.classList.add('hidden');
+            hasAnswered = true;
+
+            const q = questions[currentIndex];
+            const isCorrect = normalize(rawInput) === normalize(q.answer);
+
+            // Guardar resultado
+            userResults.push({
+                question: q,
+                userAnswer: rawInput,
+                isCorrect: isCorrect
+            });
+
+            // Deshabilitar input y botón comprobar
+            answerInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // Mostrar la respuesta en la frase visualmente
+            const afterText = q.after.startsWith(',') ? q.after : ` ${q.after}`;
+            const highlightClass = isCorrect ? 'text-emerald-700 border-emerald-500' : 'text-rose-600 border-rose-500';
+            questionTextEl.innerHTML = `${q.before} <span class="inline-block border-b-2 ${highlightClass} px-2 font-bold">${q.answer}</span>${afterText}`;
+
+            // Configurar caja de feedback
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+            feedbackIcon.classList.remove('bg-emerald-600', 'bg-rose-600', 'text-white');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                feedbackIcon.classList.add('bg-emerald-600', 'text-white');
+                feedbackIcon.textContent = '✓';
+                feedbackTitle.textContent = '¡Correcto!';
+                feedbackDetail.textContent = `Has escrito correctamente "${q.answer}".`;
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                feedbackIcon.classList.add('bg-rose-600', 'text-white');
+                feedbackIcon.textContent = '✕';
+                feedbackTitle.textContent = 'Incorrecto';
+                feedbackDetail.innerHTML = `Tu respuesta: <span class="font-semibold line-through">${rawInput}</span> • Forma correcta: <span class="font-bold">${q.answer}</span>`;
+            }
+
+            feedbackRule.textContent = q.rule;
+        }
+
+        // Avanzar a la siguiente pregunta o mostrar resultados
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Mostrar pantalla final de resultados
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            headerBadge.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+
+            const score = userResults.filter(r => r.isCorrect).length;
+            finalScoreEl.textContent = score;
+
+            if (score === 10) {
+                resultHeadingEl.textContent = '¡Excelente trabajo!';
+                resultSubtextEl.textContent = 'Dominas el Presente do Subjuntivo. ¡Puntaje perfecto!';
+            } else if (score >= 7) {
+                resultHeadingEl.textContent = '¡Muy bien hecho!';
+                resultSubtextEl.textContent = 'Tienes un buen manejo de las conjugaciones. Revisa los detalles abajo.';
+            } else {
+                resultHeadingEl.textContent = '¡Sigue practicando!';
+                resultSubtextEl.textContent = 'Revisa las reglas de cada verbo e inténtalo de nuevo.';
+            }
+
+            // Construir lista resumen
+            summaryListEl.innerHTML = '';
+            userResults.forEach((res, idx) => {
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-xl border text-sm ${
+                    res.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+                }`;
+
+                const afterText = res.question.after.startsWith(',') ? res.question.after : ` ${res.question.after}`;
+                item.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <span class="font-semibold text-slate-800">${idx + 1}. ${res.question.before} <span class="underline decoration-2 ${res.isCorrect ? 'decoration-emerald-500 text-emerald-700' : 'decoration-rose-500 text-rose-700'}">${res.question.answer}</span>${afterText}</span>
+                        <span class="shrink-0 font-bold ${res.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${res.isCorrect ? '✓' : '✕'}</span>
+                    </div>
+                    <div class="text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                        <span>Tu respuesta: <strong class="${res.isCorrect ? 'text-emerald-700' : 'text-rose-600'}">${res.userAnswer}</strong></span>
+                        ${!res.isCorrect ? `<span>Correcta: <strong class="text-emerald-700">${res.question.answer}</strong></span>` : ''}
+                    </div>
+                `;
+                summaryListEl.appendChild(item);
+            });
+        }
+
+        // Reiniciar la prueba
+        function restartQuiz() {
+            currentIndex = 0;
+            userResults = [];
+            resultsScreen.classList.add('hidden');
+            headerBadge.classList.remove('hidden');
+            quizScreen.classList.remove('hidden');
+            renderQuestion();
+        }
+
+        // Eventos
+        submitBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        restartBtn.addEventListener('click', restartQuiz);
+
+        // Soporte para presionar Enter para enviar o avanzar
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !quizScreen.classList.contains('hidden')) {
+                e.preventDefault();
+                if (!hasAnswered) {
+                    checkAnswer();
+                } else {
+                    nextQuestion();
+                }
+            }
+        });
+
+        // Iniciar la aplicación
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
